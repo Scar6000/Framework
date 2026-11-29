@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Decision;
 use App\Models\Etudiant;
 use App\Models\LigneResultat;
 use App\Models\Pv;
@@ -195,8 +196,12 @@ class ConsultationController extends Controller
         return self::DECISIONS[$label] ?? strtolower($label);
     }
 
-    private function decisionLabel(string $key): string
+    private function decisionLabel(Decision|string|null $key): string
     {
-        return array_search($key, self::DECISIONS, true) ?: $key;
+        if ($key instanceof Decision) {
+            return $key->label();
+        }
+
+        return array_search($key ?? '', self::DECISIONS, true) ?: (string) $key;
     }
 }

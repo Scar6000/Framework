@@ -55,14 +55,16 @@ class Pv extends Model
     }
 
     /**
-     * Règle centrale : un chef ne voit que les PV de SA filière,
+     * Règle centrale : un chef ne voit que les PV de son département,
      * et jamais les brouillons (pas encore soumis).
      */
     public function scopeVisiblePour(Builder $q, User $user): Builder
     {
         if ($user->isChef()) {
+            $codes = $user->departementFilieres();
+
             $q->where($this->getTable().'.statut', '!=', StatutPv::Brouillon->value)
-                ->whereHas('promotion', fn ($p) => $p->where('filiere_id', $user->filiere_id));
+                ->whereHas('promotion.filiere', fn ($p) => $p->whereIn('code', $codes));
         }
 
         return $q;

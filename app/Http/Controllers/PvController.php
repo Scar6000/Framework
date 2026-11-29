@@ -73,7 +73,7 @@ class PvController extends Controller
         $session = SessionPv::from($request->input('session'));
 
         $pv = Pv::create([
-            'reference' => $request->input('reference') ?: $this->genererReference($promotion, $session),
+            'reference' => $request->input('reference') ?: $this->genererReferenceEspace($promotion),
             'promotion_id' => $promotion->id,
             'session' => $session,
             'date_deliberation' => $request->input('date_deliberation'),

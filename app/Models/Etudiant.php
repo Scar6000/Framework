@@ -21,6 +21,11 @@ class Etudiant extends Model
         return $this->hasMany(LigneResultat::class);
     }
 
+    public function lignesResultats(): HasMany
+    {
+        return $this->lignes();
+    }
+
     /** Retrouve par matricule ; crée sinon (le premier nom enregistré est conservé). */
     public static function ouCreer(string $matricule, string $nom, string $prenoms): self
     {

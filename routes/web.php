@@ -110,8 +110,9 @@ Route::get('/partage/{pv}', [PartageController::class, 'show'])->middleware('sig
 // ---------- Invités ----------
 Route::middleware('guest')->group(function () {
     Route::get('/connexion', [LoginController::class, 'create'])->name('login');
-    Route::post('/connexion', [LoginController::class, 'store'])->name('login.store');
 });
+
+Route::post('/connexion', [LoginController::class, 'store'])->name('login.store');
 
 // ---------- Connectés ----------
 Route::middleware('auth')->group(function () {

@@ -309,18 +309,22 @@
         <div class="admin-progress-list">
             @foreach ($filieres as $filiere)
                 @php
-                    $percentage = $filiere['expected'] > 0 ? (int) round($filiere['done'] / $filiere['expected'] * 100) : 0;
+                    $done = (int) ($filiere['done'] ?? 0);
+                    $expected = (int) ($filiere['expected'] ?? 0);
+                    $short = $filiere['short'] ?? ($filiere['code'] ?? '');
+                    $name = $filiere['name'] ?? ($filiere['nom'] ?? $short);
+                    $percentage = $expected > 0 ? (int) round($done / $expected * 100) : 0;
                 @endphp
                 <div class="admin-progress-item">
                     <div class="admin-progress-item__head">
-                        <span class="admin-progress-item__initials">{{ $filiere['short'] }}</span>
+                        <span class="admin-progress-item__initials">{{ $short }}</span>
                         <span class="admin-progress-item__text">
-                            <span class="admin-progress-item__name">{{ $filiere['name'] }}</span>
-                            <span class="admin-progress-item__meta">{{ $filiere['done'] }} / {{ $filiere['expected'] }} PV</span>
+                            <span class="admin-progress-item__name">{{ $name }}</span>
+                            <span class="admin-progress-item__meta">{{ $done }} / {{ $expected }} PV</span>
                         </span>
                         <span class="admin-progress-item__value">{{ $percentage }} %</span>
                     </div>
-                    <x-admin.progress :value="$percentage" :label="'Progression '.$filiere['name']" />
+                    <x-admin.progress :value="$percentage" :label="'Progression '.$name" />
                 </div>
             @endforeach
         </div>
