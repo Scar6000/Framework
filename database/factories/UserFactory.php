@@ -47,4 +47,19 @@ class UserFactory extends Factory
             'must_change_password' => true,
         ]);
     }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes): array => ['role' => Role::Admin]);
+    }
+
+    public function agent(): static
+    {
+        return $this->state(fn (array $attributes): array => ['role' => Role::Scolarite]);
+    }
+
+    public function chef(): static
+    {
+        return $this->state(fn (array $attributes): array => ['role' => Role::Chef]);
+    }
 }

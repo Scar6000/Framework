@@ -1,10 +1,9 @@
 <?php
 
-<<<<<<< HEAD
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfileController as EspaceProfileController;
 use App\Http\Controllers\PvController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,12 +17,12 @@ Route::get('/acces-refuse', fn () => view('errors.403'))->name('acces-refuse');
 
 Route::middleware('auth')->group(function () {
     Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('logout');
-    Route::put('/mon-profil/mot-de-passe', [ProfileController::class, 'updatePassword'])->name('profil.password.update');
+    Route::put('/mon-profil/mot-de-passe', [EspaceProfileController::class, 'updatePassword'])->name('profil.password.update');
     Route::get('/tableau-de-bord', DashboardController::class)->name('dashboard');
 
     // Tableau de bord propre à chaque rôle.
     Route::middleware('role:admin')->group(function () {
-        Route::get('/admin', DashboardController::class)->name('admin.dashboard');
+        Route::view('/admin', 'admin.dashboard')->name('admin.dashboard');
         Route::view('/admin/utilisateurs', 'admin.users.index')->name('admin.users.index');
         Route::view('/admin/roles-permissions', 'admin.roles.index')->name('admin.roles.index');
         Route::view('/admin/referentiels', 'admin.referentiels.index')->name('admin.referentiels.index');
@@ -37,12 +36,12 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:scolarite')->group(function () {
-        Route::get('/agent', DashboardController::class)->name('agent.dashboard');
+        Route::view('/agent', 'agent.dashboard')->name('agent.dashboard');
         Route::view('/agent/profil', 'shared.profil')->name('agent.profil');
     });
 
     Route::middleware('role:chef')->group(function () {
-        Route::get('/chef', DashboardController::class)->name('chef.dashboard');
+        Route::view('/chef', 'chef.dashboard')->name('chef.dashboard');
         Route::view('/chef/profil', 'shared.profil')->name('chef.profil');
     });
 
@@ -82,19 +81,16 @@ Route::middleware('auth')->group(function () {
         Route::get('/chef/etudiants/{matricule}', [ConsultationController::class, 'show'])->name('chef.etudiants.show');
     });
 });
-=======
+
 use App\Http\Controllers\AnneeAcademiqueController;
-use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ProfileController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PartageController;
 use App\Http\Controllers\PromotionController;
-use App\Http\Controllers\PvController;
 use App\Http\Controllers\PvFileController;
 use App\Http\Controllers\PvManquantController;
 use App\Http\Controllers\PvWorkflowController;
@@ -103,7 +99,8 @@ use App\Http\Controllers\ReferentielController;
 use App\Http\Controllers\ResultatController;
 use App\Http\Controllers\StatistiqueController;
 use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Route;
+use App\Services\PvManquantsService;
+use App\Services\StatistiquesService;
 
 Route::get('/', fn () => redirect()->route('dashboard'));
 
@@ -125,7 +122,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/mot-de-passe', [PasswordController::class, 'update'])->name('password.change.update');
 
     Route::middleware(['actif', 'mdp.change'])->group(function () {
-        Route::get('/tableau-de-bord', DashboardController::class)->name('dashboard');
+        Route::get('/tableau-de-bord', function (PvManquantsService $manquants, StatistiquesService $stats) {
+            if (! auth()->user()?->isChef()) {
+                return view('admin.dashboard');
+            }
+
+            return (new DashboardController)->__invoke(request(), $manquants, $stats);
+        })->name('dashboard');
 
         Route::get('/profil', [ProfileController::class, 'show'])->name('profil.show');
         Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
@@ -142,7 +145,7 @@ Route::middleware('auth')->group(function () {
 
         // ----- PV : création / modification (admin + scolarité) — AVANT /pv/{pv} -----
         Route::middleware('role:admin,scolarite')->group(function () {
-            Route::get('/pv/creer', [PvController::class, 'create'])->name('pv.create');
+            Route::get('/pv/creer', fn () => redirect()->route('pv.index'))->name('pv.create');
             Route::post('/pv', [PvController::class, 'store'])->name('pv.store');
             Route::get('/pv/{pv}/modifier', [PvController::class, 'edit'])->name('pv.edit');
             Route::put('/pv/{pv}', [PvController::class, 'update'])->name('pv.update');
@@ -222,10 +225,9 @@ Route::middleware(['auth', 'actif', 'mdp.change', 'role:admin'])->group(function
     Route::view('/admin/roles-permissions', 'admin.roles.index')->name('admin.roles.index');
     Route::view('/admin/plan-numerisation', 'admin.plan.index')->name('admin.plan.index');
     Route::view('/admin/pv', 'admin.pv.index')->name('admin.pv.index');
-    Route::view('/admin/recherche', 'admin.recherche.index')->name('admin.recherche.index');
-    Route::view('/admin/etudiants/{matricule}', 'admin.etudiants.show')->name('admin.etudiants.show');
+    Route::get('/admin/recherche', [ConsultationController::class, 'index'])->name('admin.recherche.index');
+    Route::get('/admin/etudiants/{matricule}', [ConsultationController::class, 'show'])->name('admin.etudiants.show');
     Route::view('/admin/journal-audit', 'admin.journal.index')->name('admin.journal.audit');
     Route::view('/admin/exports-partages', 'admin.exports.index')->name('admin.exports.index');
     Route::view('/admin/parametres', 'admin.parametres.index')->name('admin.parametres.index');
 });
->>>>>>> main

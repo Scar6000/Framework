@@ -14,6 +14,13 @@ class StorePvRequest extends PvRequest
         return null;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('session')) {
+            $this->merge(['session' => strtolower((string) $this->input('session'))]);
+        }
+    }
+
     public function rules(): array
     {
         return [

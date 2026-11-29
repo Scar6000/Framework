@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\StatutPv;
 use App\Models\Pv;
 
 class UpdatePvRequest extends PvRequest
@@ -13,6 +14,8 @@ class UpdatePvRequest extends PvRequest
 
     public function rules(): array
     {
-        return $this->reglesCommunes(false);
+        return $this->reglesCommunes(false) + [
+            'motif' => [$this->pv()?->statut === StatutPv::Archive ? 'required' : 'nullable', 'string', 'max:2000'],
+        ];
     }
 }

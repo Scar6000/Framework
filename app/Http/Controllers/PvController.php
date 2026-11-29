@@ -8,7 +8,9 @@ use App\Enums\StatutPv;
 use App\Http\Controllers\Concerns\RendersView;
 use App\Http\Requests\StorePvRequest;
 use App\Http\Requests\UpdatePvRequest;
+use App\Models\ActivityLog;
 use App\Models\AnneeAcademique;
+use App\Models\Filiere;
 use App\Models\Promotion;
 use App\Models\Pv;
 use App\Services\ActivityLogger;
@@ -43,8 +45,21 @@ class PvController extends Controller
     {
         Gate::authorize('create', Pv::class);
 
+        if (! $request->filled(['filiere_id', 'promotion_id'])) {
+            return redirect()->to(route($request->user()->roleKey().'.pv.index').'#pv-choice-modal');
+        }
+
+        $filiere = Filiere::findOrFail($request->integer('filiere_id'));
+        $promotion = Promotion::with(['filiere', 'annee', 'semestre.niveau'])
+            ->findOrFail($request->integer('promotion_id'));
+
         return $this->render('pv.form', [
             'pv' => null,
+            'filiere' => $filiere,
+            'promotion' => $promotion,
+            'reference' => $this->genererReferenceEspace($promotion),
+            'isArchived' => false,
+            'canEdit' => true,
             'promotions' => $this->promotionsSaisissables($request),
             'sessions' => SessionPv::cases(),
         ]);
@@ -68,7 +83,15 @@ class PvController extends Controller
             'created_by' => $request->user()->id,
         ] + $this->stockerFichier($request->file('fichier'), $promotion));
 
-        return $this->done('pv.show', ['pv' => $pv], 'PV créé en brouillon. Ajoutez maintenant les résultats.', ['pv' => $pv], 201);
+        ActivityLogger::log('creation', $pv);
+
+        return $this->done(
+            $request->user()->roleKey().'.pv.index',
+            [],
+            'PV créé en brouillon. Ajoutez maintenant les résultats.',
+            ['pv' => $pv],
+            201
+        );
     }
 
     public function show(Request $request, Pv $pv)
@@ -133,7 +156,21 @@ class PvController extends Controller
             Storage::disk(config('pv.disk'))->delete($ancienFichier);
         }
 
-        return $this->done('pv.show', ['pv' => $pv], 'PV mis à jour.', ['pv' => $pv->fresh()]);
+        $motif = trim((string) $request->input('motif', ''));
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'modification',
+            'entite' => 'pv',
+            'entite_id' => $pv->id,
+            'description' => ($motif !== '' ? 'Motif : '.$motif : 'Correction des informations du PV').' — '.$pv->reference,
+        ]);
+
+        return $this->done(
+            $request->user()->roleKey().'.pv.index',
+            [],
+            'PV mis à jour.',
+            ['pv' => $pv->fresh()]
+        );
     }
 
     /** Suppression douce (admin) : le fichier est conservé. */
@@ -155,6 +192,19 @@ class PvController extends Controller
             ->where('est_attendue', true)
             ->orderBy('filiere_id')->orderBy('semestre_id')
             ->get();
+    }
+
+    private function genererReferenceEspace(Promotion $promotion): string
+    {
+        $anneeFin = substr((string) $promotion->annee?->libelle, -4);
+        $prefix = sprintf('PV-%s-%s-%s-', $anneeFin, $promotion->filiere->code, $promotion->semestre->niveau->code);
+        $dernierNumero = Pv::withTrashed()
+            ->where('reference', 'like', $prefix.'%')
+            ->pluck('reference')
+            ->map(fn (string $reference): int => (int) substr($reference, strlen($prefix)))
+            ->max() ?? 0;
+
+        return $prefix.str_pad((string) ($dernierNumero + 1), 3, '0', STR_PAD_LEFT);
     }
 
     private function genererReference(Promotion $p, SessionPv $session): string

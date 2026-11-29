@@ -76,7 +76,7 @@ class LoginController extends Controller
             return response()->json(['user' => $user]);
         }
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->route($user->roleKey().'.dashboard');
     }
 
     public function destroy(Request $request)
