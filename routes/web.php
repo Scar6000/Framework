@@ -59,16 +59,20 @@ Route::middleware('auth')->group(function () {
     // Écriture sur les PV : administrateur et agent uniquement.
     Route::middleware('role:admin,scolarite')->group(function () {
         Route::get('/admin/pv/nouveau', [PvController::class, 'create'])->name('admin.pv.create');
+        Route::post('/admin/pv/preparer', [PvController::class, 'prepareCreation'])->name('admin.pv.prepare');
         Route::post('/admin/pv', [PvController::class, 'store'])->name('admin.pv.store');
         Route::get('/admin/pv/{pv:reference}/modifier', [PvController::class, 'edit'])->name('admin.pv.edit');
         Route::put('/admin/pv/{pv:reference}', [PvController::class, 'update'])->name('admin.pv.update');
         Route::get('/admin/pv/import-en-masse', [PvController::class, 'import'])->name('admin.pv.import');
+        Route::post('/admin/pv/import-en-masse', [PvController::class, 'importMasse'])->name('admin.pv.import.store');
 
         Route::get('/agent/pv/nouveau', [PvController::class, 'create'])->name('agent.pv.create');
+        Route::post('/agent/pv/preparer', [PvController::class, 'prepareCreation'])->name('agent.pv.prepare');
         Route::post('/agent/pv', [PvController::class, 'store'])->name('agent.pv.store');
         Route::get('/agent/pv/{pv:reference}/modifier', [PvController::class, 'edit'])->name('agent.pv.edit');
         Route::put('/agent/pv/{pv:reference}', [PvController::class, 'update'])->name('agent.pv.update');
         Route::get('/agent/pv/import-en-masse', [PvController::class, 'import'])->name('agent.pv.import');
+        Route::post('/agent/pv/import-en-masse', [PvController::class, 'importMasse'])->name('agent.pv.import.store');
     });
 
     // Recherche et fiches étudiant : lecture seule pour le chef, périmétrée.

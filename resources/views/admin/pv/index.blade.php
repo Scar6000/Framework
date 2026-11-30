@@ -7,7 +7,7 @@
         $pvs = [
             [
                 'reference' => 'PV-2026-IG-L3-014',
-                'promotion' => 'Informatique de gestion, L3',
+                'promotion' => 'Informatique de Gestion, L3',
                 'session' => 'Normale',
                 'date' => '20/11/2026',
                 'president' => 'M. Moussa Diallo',
@@ -19,8 +19,8 @@
                 'pages' => 4,
             ],
             [
-                'reference' => 'PV-2026-BF-L2-008',
-                'promotion' => 'Banque et finance, L2',
+                'reference' => 'PV-2026-GBA-L2-008',
+                'promotion' => 'Gestion des Banques et Assurances, L2',
                 'session' => 'Normale',
                 'date' => '19/11/2026',
                 'president' => 'Mme Awa Traoré',
@@ -32,8 +32,8 @@
                 'pages' => 3,
             ],
             [
-                'reference' => 'PV-2026-CCA-L3-021',
-                'promotion' => 'Comptabilité contrôle et audit, L3',
+                'reference' => 'PV-2026-GFC-L3-021',
+                'promotion' => 'Gestion Financière et Comptable, L3',
                 'session' => 'Rattrapage',
                 'date' => '18/11/2026',
                 'president' => 'M. Koffi Brou',
@@ -46,7 +46,7 @@
             ],
             [
                 'reference' => 'PV-2026-GRH-L1-006',
-                'promotion' => 'Gestion des ressources humaines, L1',
+                'promotion' => 'Gestion des Ressources Humaines, L1',
                 'session' => 'Normale',
                 'date' => '17/11/2026',
                 'president' => 'Mme Nadia Sarr',
@@ -58,8 +58,8 @@
                 'pages' => 5,
             ],
             [
-                'reference' => 'PV-2026-MK-L2-012',
-                'promotion' => 'Marketing, L2',
+                'reference' => 'PV-2026-GCO-L2-012',
+                'promotion' => 'Gestion Commerciale, L2',
                 'session' => 'Normale',
                 'date' => '16/11/2026',
                 'president' => 'M. Moussa Diallo',
@@ -71,8 +71,8 @@
                 'pages' => 4,
             ],
             [
-                'reference' => 'PV-2026-ST-L3-005',
-                'promotion' => 'Statistique, L3',
+                'reference' => 'PV-2026-STAT-L3-005',
+                'promotion' => 'Statistiques, L3',
                 'session' => 'Rattrapage',
                 'date' => '15/11/2026',
                 'president' => 'Mme Awa Traoré',
@@ -121,12 +121,14 @@
                 <span class="admin-field__label">Filière</span>
                 <select class="admin-select" id="pv-filiere" name="filiere">
                     <option value="" @selected(old('filiere', '') === '')>Toutes</option>
-                    <option value="ig" @selected(old('filiere', '') === 'ig')>Informatique de gestion</option>
-                    <option value="bf" @selected(old('filiere', '') === 'bf')>Banque et finance</option>
-                    <option value="cca" @selected(old('filiere', '') === 'cca')>Comptabilité contrôle et audit</option>
-                    <option value="grh" @selected(old('filiere', '') === 'grh')>Gestion des ressources humaines</option>
-                    <option value="mk" @selected(old('filiere', '') === 'mk')>Marketing</option>
-                    <option value="st" @selected(old('filiere', '') === 'st')>Statistique</option>
+                    <option value="IG" @selected(old('filiere', '') === 'IG')>Informatique de Gestion</option>
+                    <option value="GCO" @selected(old('filiere', '') === 'GCO')>Gestion Commerciale</option>
+                    <option value="GBA" @selected(old('filiere', '') === 'GBA')>Gestion des Banques et Assurances</option>
+                    <option value="GTL" @selected(old('filiere', '') === 'GTL')>Gestion des Transports et Logistiques</option>
+                    <option value="GFC" @selected(old('filiere', '') === 'GFC')>Gestion Financière et Comptable</option>
+                    <option value="STAT" @selected(old('filiere', '') === 'STAT')>Statistiques</option>
+                    <option value="PLAN" @selected(old('filiere', '') === 'PLAN')>Planification</option>
+                    <option value="GRH" @selected(old('filiere', '') === 'GRH')>Gestion des Ressources Humaines</option>
                 </select>
             </label>
 

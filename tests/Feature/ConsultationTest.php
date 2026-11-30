@@ -26,7 +26,7 @@ test('the filters narrow the real results', function () {
     /** @var User $admin */
     $admin = User::where('email', 'admin@eneam.bj')->firstOrFail();
 
-    $this->actingAs($admin)->get(route('admin.recherche.index', ['filiere' => 'BF']))
+    $this->actingAs($admin)->get(route('admin.recherche.index', ['filiere' => 'GBA']))
         ->assertOk()
         ->assertSee('Mamadou Diallo')
         ->assertDontSee('Aminata Soglo');
@@ -42,11 +42,11 @@ test('the department head only sees students and PVs from his department', funct
         ->assertSee('Yannick Assogba')
         ->assertDontSee('Mamadou Diallo');
 
-    $this->actingAs($chef)->get(route('chef.recherche.index', ['filiere' => 'BF']))
+    $this->actingAs($chef)->get(route('chef.recherche.index', ['filiere' => 'GBA']))
         ->assertOk()
         ->assertDontSee('Mamadou Diallo');
 
-    $this->actingAs($chef)->get(route('chef.etudiants.show', ['matricule' => '2026-BF-011']))
+    $this->actingAs($chef)->get(route('chef.etudiants.show', ['matricule' => '2026-GBA-011']))
         ->assertNotFound();
 });
 

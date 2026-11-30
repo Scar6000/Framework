@@ -243,7 +243,7 @@
     }
 
     function openOverlay(targetId) {
-        var target = document.getElementById(targetId);
+        var target = document.getElementById(String(targetId || '').replace(/^#/, ''));
 
         if (!target) {
             return;

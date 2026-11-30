@@ -14,10 +14,14 @@ class TestAccountsSeeder extends Seeder
         $now = now();
 
         $filieres = [
-            ['code' => 'IG', 'nom' => 'Informatique de gestion', 'is_active' => true],
-            ['code' => 'STAT', 'nom' => 'Statistique', 'is_active' => true],
-            ['code' => 'BF', 'nom' => 'Banque et finance', 'is_active' => true],
-            ['code' => 'CG', 'nom' => 'Comptabilité et gestion', 'is_active' => true],
+            ['code' => 'IG', 'nom' => 'Informatique de Gestion', 'is_active' => true],
+            ['code' => 'GCO', 'nom' => 'Gestion Commerciale', 'is_active' => true],
+            ['code' => 'GBA', 'nom' => 'Gestion des Banques et Assurances', 'is_active' => true],
+            ['code' => 'GTL', 'nom' => 'Gestion des Transports et Logistiques', 'is_active' => true],
+            ['code' => 'GFC', 'nom' => 'Gestion Financière et Comptable', 'is_active' => true],
+            ['code' => 'STAT', 'nom' => 'Statistiques', 'is_active' => true],
+            ['code' => 'PLAN', 'nom' => 'Planification', 'is_active' => true],
+            ['code' => 'GRH', 'nom' => 'Gestion des Ressources Humaines', 'is_active' => true],
         ];
 
         foreach ($filieres as $filiere) {
@@ -26,6 +30,19 @@ class TestAccountsSeeder extends Seeder
                 $filiere + ['created_at' => $now, 'updated_at' => $now]
             );
         }
+
+        $codes = array_column($filieres, 'code');
+        $obsoleteIds = DB::table('filieres')->whereNotIn('code', $codes)->pluck('id');
+        $idsWithPvs = DB::table('pvs')
+            ->join('promotions', 'promotions.id', '=', 'pvs.promotion_id')
+            ->whereIn('promotions.filiere_id', $obsoleteIds)
+            ->distinct()
+            ->pluck('promotions.filiere_id');
+        $deletableIds = $obsoleteIds->diff($idsWithPvs);
+
+        DB::table('promotions')->whereIn('filiere_id', $deletableIds)->delete();
+        DB::table('filieres')->whereIn('id', $deletableIds)->delete();
+        DB::table('filieres')->whereIn('id', $idsWithPvs)->update(['is_active' => false]);
 
         DB::table('annees_academiques')->updateOrInsert(
             ['libelle' => '2025-2026'],
@@ -150,8 +167,8 @@ class TestAccountsSeeder extends Seeder
                 'membres_jury' => ['Mme Clarisse Gbènamè'], 'statut' => 'archive', 'created_by' => $adminId,
             ],
             [
-                'reference' => 'PV-2026-BF-L2-003',
-                'code_filiere' => 'BF', 'niveau' => 'L2', 'session' => 'rattrapage',
+                'reference' => 'PV-2026-GBA-L2-003',
+                'code_filiere' => 'GBA', 'niveau' => 'L2', 'session' => 'rattrapage',
                 'date_deliberation' => '2026-09-05', 'president_jury' => 'Dr Chantal Gbaguidi',
                 'membres_jury' => ['M. Théophile Hounsa'], 'statut' => 'archive', 'created_by' => $agentId,
             ],
@@ -204,11 +221,11 @@ class TestAccountsSeeder extends Seeder
                 ],
             ],
             [
-                'matricule' => '2026-BF-011',
+                'matricule' => '2026-GBA-011',
                 'nom' => 'Diallo',
                 'prenoms' => 'Mamadou',
                 'resultats' => [
-                    ['reference' => 'PV-2026-BF-L2-003', 'moyenne' => '08.90', 'decision' => 'ajourne'],
+                    ['reference' => 'PV-2026-GBA-L2-003', 'moyenne' => '08.90', 'decision' => 'ajourne'],
                 ],
             ],
         ];

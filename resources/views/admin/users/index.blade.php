@@ -13,12 +13,12 @@
         $users = [
             ['key' => 'agadame', 'initials' => 'JA', 'name' => 'Dr Jean Théophile Agadamè', 'email' => 'j.agadame@eneam.sn', 'role' => 'Administrateur', 'tone' => 'dark', 'attachment' => '—', 'last_login' => '24/11/2026 — 09 h 42', 'active' => true],
             ['key' => 'kone', 'initials' => 'AK', 'name' => 'Aminata Koné', 'email' => 'a.kone@eneam.sn', 'role' => 'Agent de scolarité', 'tone' => 'blue', 'attachment' => '—', 'last_login' => '24/11/2026 — 08 h 57', 'active' => true],
-            ['key' => 'diop', 'initials' => 'MD', 'name' => 'Mamadou Diop', 'email' => 'm.diop@eneam.sn', 'role' => 'Chef de département', 'tone' => 'gold', 'attachment' => 'Département Informatique de gestion', 'last_login' => '23/11/2026 — 16 h 14', 'active' => true],
-            ['key' => 'nnesson', 'initials' => 'SN', 'name' => 'Sophie Nénesson', 'email' => 's.nnesson@eneam.sn', 'role' => 'Chef de département', 'tone' => 'gold', 'attachment' => 'Département Statistique', 'last_login' => '23/11/2026 — 14 h 03', 'active' => true],
+            ['key' => 'diop', 'initials' => 'MD', 'name' => 'Mamadou Diop', 'email' => 'm.diop@eneam.sn', 'role' => 'Chef de département', 'tone' => 'gold', 'attachment' => 'Département Informatique et Statistique', 'last_login' => '23/11/2026 — 16 h 14', 'active' => true],
+            ['key' => 'nnesson', 'initials' => 'SN', 'name' => 'Sophie Nénesson', 'email' => 's.nnesson@eneam.sn', 'role' => 'Chef de département', 'tone' => 'gold', 'attachment' => 'Département Informatique et Statistique', 'last_login' => '23/11/2026 — 14 h 03', 'active' => true],
             ['key' => 'bathily', 'initials' => 'YB', 'name' => 'Yaya Bathily', 'email' => 'y.bathily@eneam.sn', 'role' => 'Agent de scolarité', 'tone' => 'blue', 'attachment' => '—', 'last_login' => '23/11/2026 — 11 h 26', 'active' => true],
             ['key' => 'ly', 'initials' => 'FL', 'name' => 'Fatou Ly', 'email' => 'f.ly@eneam.sn', 'role' => 'Administrateur', 'tone' => 'dark', 'attachment' => '—', 'last_login' => '22/11/2026 — 17 h 38', 'active' => true],
             ['key' => 'sarr', 'initials' => 'MS', 'name' => 'Mariama Sarr', 'email' => 'm.sarr@eneam.sn', 'role' => 'Agent de scolarité', 'tone' => 'blue', 'attachment' => '—', 'last_login' => '12/10/2026 — 10 h 05', 'active' => false],
-            ['key' => 'faye', 'initials' => 'OF', 'name' => 'Ousmane Faye', 'email' => 'o.faye@eneam.sn', 'role' => 'Chef de département', 'tone' => 'gold', 'attachment' => 'Département Banque et finance', 'last_login' => '08/10/2026 — 15 h 20', 'active' => false],
+            ['key' => 'faye', 'initials' => 'OF', 'name' => 'Ousmane Faye', 'email' => 'o.faye@eneam.sn', 'role' => 'Chef de département', 'tone' => 'gold', 'attachment' => 'Département Économie et gestion', 'last_login' => '08/10/2026 — 15 h 20', 'active' => false],
         ];
     @endphp
 

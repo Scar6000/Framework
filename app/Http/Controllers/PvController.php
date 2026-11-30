@@ -6,6 +6,8 @@ use App\Enums\Decision;
 use App\Enums\SessionPv;
 use App\Enums\StatutPv;
 use App\Http\Controllers\Concerns\RendersView;
+use App\Http\Requests\ImportPvMasseRequest;
+use App\Http\Requests\PreparePvCreationRequest;
 use App\Http\Requests\StorePvRequest;
 use App\Http\Requests\UpdatePvRequest;
 use App\Models\ActivityLog;
@@ -14,6 +16,8 @@ use App\Models\Filiere;
 use App\Models\Promotion;
 use App\Models\Pv;
 use App\Services\ActivityLogger;
+use App\Services\ImportPvMasseService;
+use App\Services\PromotionResolver;
 use App\Services\PvSearchService;
 use App\Support\Referentiels;
 use Illuminate\Http\Request;
@@ -65,12 +69,30 @@ class PvController extends Controller
         ]);
     }
 
+    public function prepareCreation(PreparePvCreationRequest $request, PromotionResolver $resolver)
+    {
+        Gate::authorize('create', Pv::class);
+
+        $filiere = Filiere::findOrFail($request->integer('filiere_id'));
+        $promotion = $resolver->resoudre(
+            (string) $request->input('annee'),
+            $filiere->code,
+            (string) $request->input('niveau')
+        );
+
+        return redirect()->route($request->user()->roleKey().'.pv.create', [
+            'filiere_id' => $filiere->id,
+            'promotion_id' => $promotion->id,
+        ]);
+    }
+
     public function store(StorePvRequest $request)
     {
         Gate::authorize('create', Pv::class);
 
         $promotion = Promotion::with(['filiere', 'annee', 'semestre'])->findOrFail($request->input('promotion_id'));
         $session = SessionPv::from($request->input('session'));
+        $archiver = $request->input('action') === 'archive';
 
         $pv = Pv::create([
             'reference' => $request->input('reference') ?: $this->genererReferenceEspace($promotion),
@@ -79,7 +101,7 @@ class PvController extends Controller
             'date_deliberation' => $request->input('date_deliberation'),
             'president_jury' => $request->input('president_jury'),
             'membres_jury' => $request->input('membres_jury'),
-            'statut' => StatutPv::Brouillon,
+            'statut' => $archiver ? StatutPv::Archive : StatutPv::Brouillon,
             'created_by' => $request->user()->id,
         ] + $this->stockerFichier($request->file('fichier'), $promotion));
 
@@ -88,8 +110,30 @@ class PvController extends Controller
         return $this->done(
             $request->user()->roleKey().'.pv.index',
             [],
-            'PV créé en brouillon. Ajoutez maintenant les résultats.',
+            $archiver ? 'PV enregistré et archivé.' : 'PV créé en brouillon. Ajoutez maintenant les résultats.',
             ['pv' => $pv],
+            201
+        );
+    }
+
+    public function import()
+    {
+        Gate::authorize('create', Pv::class);
+
+        return $this->render('shared.pv.import');
+    }
+
+    public function importMasse(ImportPvMasseRequest $request, ImportPvMasseService $service)
+    {
+        Gate::authorize('create', Pv::class);
+
+        $rapport = $service->importer($request->validated()['pvs'], $request->user());
+
+        return $this->done(
+            $request->user()->roleKey().'.pv.index',
+            [],
+            sprintf('%d PV enregistré(s) et archivé(s).', $rapport['importes']),
+            $rapport,
             201
         );
     }

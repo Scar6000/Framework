@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\AnneeAcademique;
+use App\Services\PromotionGenerator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -13,9 +15,13 @@ class ReferentielEtAdminSeeder extends Seeder
         // 1. Filières
         $filieres = [
             ['code' => 'IG', 'nom' => 'Informatique de Gestion', 'is_active' => true],
-            ['code' => 'BF', 'nom' => 'Banque et Finance', 'is_active' => true],
-            ['code' => 'CG', 'nom' => 'Comptabilité et Gestion', 'is_active' => true],
-            ['code' => 'MK', 'nom' => 'Marketing et Communication', 'is_active' => true],
+            ['code' => 'GCO', 'nom' => 'Gestion Commerciale', 'is_active' => true],
+            ['code' => 'GBA', 'nom' => 'Gestion des Banques et Assurances', 'is_active' => true],
+            ['code' => 'GTL', 'nom' => 'Gestion des Transports et Logistiques', 'is_active' => true],
+            ['code' => 'GFC', 'nom' => 'Gestion Financière et Comptable', 'is_active' => true],
+            ['code' => 'STAT', 'nom' => 'Statistiques', 'is_active' => true],
+            ['code' => 'PLAN', 'nom' => 'Planification', 'is_active' => true],
+            ['code' => 'GRH', 'nom' => 'Gestion des Ressources Humaines', 'is_active' => true],
         ];
 
         foreach ($filieres as $filiere) {
@@ -24,6 +30,19 @@ class ReferentielEtAdminSeeder extends Seeder
                 array_merge($filiere, ['created_at' => now(), 'updated_at' => now()])
             );
         }
+
+        $codes = array_column($filieres, 'code');
+        $obsoleteIds = DB::table('filieres')->whereNotIn('code', $codes)->pluck('id');
+        $idsWithPvs = DB::table('pvs')
+            ->join('promotions', 'promotions.id', '=', 'pvs.promotion_id')
+            ->whereIn('promotions.filiere_id', $obsoleteIds)
+            ->distinct()
+            ->pluck('promotions.filiere_id');
+        $deletableIds = $obsoleteIds->diff($idsWithPvs);
+
+        DB::table('promotions')->whereIn('filiere_id', $deletableIds)->delete();
+        DB::table('filieres')->whereIn('id', $deletableIds)->delete();
+        DB::table('filieres')->whereIn('id', $idsWithPvs)->update(['is_active' => false]);
 
         // 2. Années académiques
         $annees = [
@@ -79,6 +98,11 @@ class ReferentielEtAdminSeeder extends Seeder
                 ['code' => $semestre['code']],
                 array_merge($semestre, ['created_at' => now(), 'updated_at' => now()])
             );
+        }
+
+        $generateur = new PromotionGenerator;
+        foreach (AnneeAcademique::query()->orderBy('libelle')->get() as $annee) {
+            $generateur->generer($annee);
         }
 
         $igId = DB::table('filieres')->where('code', 'IG')->value('id');

@@ -8,11 +8,22 @@
         $indexRoute = \Illuminate\Support\Facades\Route::has($roleKey.'.pv.index')
             ? route($roleKey.'.pv.index')
             : route('admin.pv.index');
-        $annees = config('ui-demo.annees', []);
-        $filieres = collect(config('ui-demo.filieres', []));
-        $niveaux = config('ui-demo.niveaux', []);
-        $sessions = config('ui-demo.sessions', []);
+        $importRoute = \Illuminate\Support\Facades\Route::has($roleKey.'.pv.import.store')
+            ? route($roleKey.'.pv.import.store')
+            : route('admin.pv.import.store');
+        $importDefaults = [
+            'annee' => $annees[0] ?? '',
+            'filiere' => $filieres[0]['code'] ?? '',
+            'niveau' => $niveaux[0] ?? '',
+            'session' => $sessions[0] ?? '',
+        ];
     @endphp
+
+    <datalist id="pv-import-annees">
+        @foreach ($annees as $annee)
+            <option value="{{ $annee }}"></option>
+        @endforeach
+    </datalist>
 
     <x-admin.page-header
         title="Import en masse de PV"
@@ -41,7 +52,7 @@
             <div class="admin-card admin-card--flush">
                 <div class="admin-card__head">
                     <h3 class="admin-card__title">Fichiers à importer</h3>
-                    <span class="admin-tiny admin-muted">10 à 100 fichiers · PDF, JPG ou PNG</span>
+                    <span class="admin-tiny admin-muted">1 à 100 fichiers · PDF, JPG ou PNG</span>
                 </div>
                 <div class="admin-card__body ui-form-stack">
                     <div class="ui-dropzone" data-pv-dropzone role="button" tabindex="0"
@@ -75,12 +86,9 @@
                 <div class="ui-common-bar" aria-label="Appliquer une valeur commune">
                     <div class="admin-field">
                         <label class="admin-field__label" for="pv-common-annee">Année</label>
-                        <select class="admin-select" id="pv-common-annee" data-pv-common="annee">
-                            <option value="">Année</option>
-                            @foreach ($annees as $annee)
-                                <option value="{{ $annee }}">{{ $annee }}</option>
-                            @endforeach
-                        </select>
+                        <input class="admin-input" type="text" id="pv-common-annee" data-pv-common="annee"
+                               list="pv-import-annees" pattern="[0-9]{4}-[0-9]{4}" maxlength="9"
+                               placeholder="1996-1997">
                     </div>
                     <div class="admin-field">
                         <label class="admin-field__label" for="pv-common-filiere">Filière</label>
@@ -231,11 +239,9 @@
                             aria-label="Aperçu du fichier"><x-admin.icon name="eye" /></button>
                 </td>
                 <td>
-                    <select class="control-sm" data-pv-field="annee" aria-label="Année">
-                        @foreach ($annees as $annee)
-                            <option value="{{ $annee }}">{{ $annee }}</option>
-                        @endforeach
-                    </select>
+                    <input class="control-sm" type="text" data-pv-field="annee" aria-label="Année"
+                           list="pv-import-annees" pattern="[0-9]{4}-[0-9]{4}" maxlength="9"
+                           placeholder="1996-1997">
                 </td>
                 <td>
                     <select class="control-sm" data-pv-field="filiere" aria-label="Filière">
@@ -356,6 +362,10 @@
             var pendingRows = [];
             var maxFiles = 100;
             var maxFileSize = 20 * 1024 * 1024;
+            var importUrl = @json($importRoute);
+            var csrfToken = @json(csrf_token());
+            var importDefaults = @json($importDefaults);
+            var lastErrors = [];
 
             function formatSize(bytes) {
                 var mo = bytes / (1024 * 1024);
@@ -388,7 +398,7 @@
                     } else if (file.size > maxFileSize) {
                         rejectedFiles.push({ name: file.name, reason: 'Fichier supérieur à 20 Mo' });
                     } else {
-                        acceptedFiles.push({ id: nextId++, name: file.name, size: file.size });
+                        acceptedFiles.push({ id: nextId++, name: file.name, size: file.size, file: file });
                     }
                 });
 
@@ -427,14 +437,22 @@
                 continueButton.disabled = acceptedFiles.length === 0;
             }
 
+            function today() {
+                var date = new Date();
+                var month = String(date.getMonth() + 1).padStart(2, '0');
+                var day = String(date.getDate()).padStart(2, '0');
+
+                return date.getFullYear() + '-' + month + '-' + day;
+            }
+
             function defaultsForIndex(index) {
                 return {
-                    annee: '2025-2026',
-                    filiere: 'IG',
-                    niveau: 'L3',
-                    session: index % 4 === 3 ? 'Rattrapage' : 'Normale',
-                    date: index % 3 === 1 ? '' : '2026-07-14',
-                    president: index % 4 === 2 ? '' : 'Pr Aurélien Kossi',
+                    annee: importDefaults.annee,
+                    filiere: importDefaults.filiere,
+                    niveau: importDefaults.niveau,
+                    session: importDefaults.session,
+                    date: today(),
+                    president: '',
                 };
             }
 
@@ -508,7 +526,7 @@
                     var defaults = defaultsForIndex(index);
 
                     row.setAttribute('data-pv-row-index', String(index));
-                    row.setAttribute('data-pv-duplicate', index % 5 === 4 ? 'true' : 'false');
+                    row.setAttribute('data-pv-duplicate', 'false');
                     row.querySelector('[data-pv-cell-index]').textContent = String(index + 1);
                     row.querySelector('[data-pv-cell-name]').textContent = file.name;
                     row.querySelector('[data-pv-cell-name]').setAttribute('title', file.name);
@@ -531,37 +549,59 @@
                 updateCounts();
             }
 
-            function showResult(rows, isRetry) {
+            function showResult(rows, saved, errors) {
                 progress.hidden = true;
                 result.hidden = false;
                 step2Actions.hidden = true;
 
                 failuresList.textContent = '';
-                lastFailures = [];
-
-                if (!isRetry && rows.length > 1) {
-                    lastFailures = rows.slice(-2).map(function (row) {
-                        return {
-                            name: row.querySelector('[data-pv-cell-name]').textContent,
-                            reference: row.querySelector('[data-pv-cell-ref]').textContent,
-                        };
-                    });
-                }
-
-                var saved = rows.length - lastFailures.length;
+                lastFailures = errors.length > 0 ? rows : [];
+                lastErrors = errors;
 
                 resultTitle.textContent = saved + ' PV enregistrés et archivés';
-                retryButton.hidden = lastFailures.length === 0;
-                failuresList.hidden = lastFailures.length === 0;
+                retryButton.hidden = errors.length === 0;
+                failuresList.hidden = errors.length === 0;
 
-                lastFailures.forEach(function (failure) {
+                lastErrors.forEach(function (error) {
                     var item = document.createElement('li');
-                    item.textContent = failure.name + ' — ' + failure.reference;
+                    item.textContent = error;
                     failuresList.appendChild(item);
                 });
             }
 
-            function runSave(rows, isRetry) {
+            function buildFormData(rows) {
+                var formData = new FormData();
+                formData.append('_token', csrfToken);
+
+                rows.forEach(function (row, position) {
+                    var index = Number(row.getAttribute('data-pv-row-index'));
+                    var source = acceptedFiles[index];
+
+                    if (!source || !source.file) {
+                        return;
+                    }
+
+                    formData.append('pvs[' + position + '][fichier]', source.file, source.file.name);
+                    formData.append('pvs[' + position + '][annee]', row.querySelector('[data-pv-field="annee"]').value);
+                    formData.append('pvs[' + position + '][filiere]', row.querySelector('[data-pv-field="filiere"]').value);
+                    formData.append('pvs[' + position + '][niveau]', row.querySelector('[data-pv-field="niveau"]').value);
+                    formData.append('pvs[' + position + '][session]', row.querySelector('[data-pv-field="session"]').value);
+                    formData.append('pvs[' + position + '][date_deliberation]', row.querySelector('[data-pv-field="date"]').value);
+                    formData.append('pvs[' + position + '][president_jury]', row.querySelector('[data-pv-field="president"]').value.trim());
+                });
+
+                return formData;
+            }
+
+            function formatErrors(errors) {
+                return Object.keys(errors || {}).map(function (key) {
+                    var messages = Array.isArray(errors[key]) ? errors[key] : [errors[key]];
+
+                    return key + ' : ' + messages.join(' ');
+                });
+            }
+
+            function runSave(rows) {
                 if (rows.length === 0) {
                     return;
                 }
@@ -569,22 +609,48 @@
                 result.hidden = true;
                 progress.hidden = false;
                 step2Actions.hidden = true;
-                progressFill.style.transform = 'scaleX(0)';
-                progressBar.setAttribute('aria-valuenow', '0');
+                saveButton.disabled = true;
+                progressText.textContent = 'Enregistrement en cours…';
+                progressFill.style.transform = 'scaleX(0.35)';
+                progressBar.setAttribute('aria-valuenow', '35');
 
-                var total = rows.length;
-                var current = 0;
-                var timer = window.setInterval(function () {
-                    current += 1;
-                    progressText.textContent = 'Enregistrement ' + current + ' / ' + total;
-                    progressFill.style.transform = 'scaleX(' + (current / total) + ')';
-                    progressBar.setAttribute('aria-valuenow', String(Math.round((current / total) * 100)));
+                fetch(importUrl, {
+                    method: 'POST',
+                    body: buildFormData(rows),
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                })
+                    .then(function (response) {
+                        return response.json().then(function (payload) {
+                            if (!response.ok) {
+                                return { error: payload, status: response.status };
+                            }
 
-                    if (current >= total) {
-                        window.clearInterval(timer);
-                        showResult(rows, isRetry);
-                    }
-                }, 90);
+                            return { payload: payload };
+                        });
+                    })
+                    .then(function (resultat) {
+                        if (resultat.error) {
+                            var errors = formatErrors(resultat.error.errors);
+                            showResult(rows, 0, errors.length > 0 ? errors : [resultat.error.message || 'Import refusé.']);
+
+                            return;
+                        }
+
+                        var rapport = resultat.payload.data || {};
+                        progressText.textContent = 'Enregistrement terminé';
+                        progressFill.style.transform = 'scaleX(1)';
+                        progressBar.setAttribute('aria-valuenow', '100');
+                        showResult(rows, rapport.importes || 0, []);
+                    })
+                    .catch(function () {
+                        showResult(rows, 0, ['Le serveur est momentanément indisponible. Réessayez.']);
+                    })
+                    .finally(function () {
+                        saveButton.disabled = false;
+                    });
             }
 
             if (filePick) {
@@ -772,21 +838,22 @@
                     return;
                 }
 
-                runSave(rows, false);
+                runSave(rows);
             });
 
             confirmSaveButton.addEventListener('click', function () {
-                runSave(pendingRows, false);
+                runSave(pendingRows);
             });
 
             retryButton.addEventListener('click', function () {
-                runSave(lastFailures.length > 0 ? lastFailures : pendingRows, true);
+                runSave(lastFailures.length > 0 ? lastFailures : pendingRows);
             });
 
             newImportButton.addEventListener('click', function () {
                 acceptedFiles = [];
                 rejectedFiles = [];
                 lastFailures = [];
+                lastErrors = [];
                 pendingRows = [];
                 fileInput.value = '';
                 rowsBody.textContent = '';

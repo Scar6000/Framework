@@ -41,6 +41,7 @@
     @endif
     <input type="hidden" name="filiere_id" value="{{ $filiereId }}">
     <input type="hidden" name="promotion_id" value="{{ $promotionId }}">
+    <input type="hidden" name="action" value="draft" data-pv-action>
 
     <div class="ui-notice">
         <x-admin.icon name="info" />
@@ -247,14 +248,14 @@
 
             function setFile(file) {
                 if (!file) {
-                    return;
+                    return false;
                 }
 
                 var extensionOk = /\.(pdf|jpe?g|png)$/i.test(file.name);
 
                 if (!extensionOk || file.size > maxFileSize) {
                     fileCaption.textContent = 'Fichier refusé : utilisez un PDF, JPG ou PNG de 20 Mo maximum.';
-                    return;
+                    return false;
                 }
 
                 fileName.textContent = file.name;
@@ -262,6 +263,7 @@
                 fileSize.textContent = formatSize(file.size);
                 fileRow.hidden = false;
                 fileCaption.textContent = 'Scan sélectionné : ' + file.name;
+                return true;
             }
 
             function clearFile() {
@@ -306,13 +308,19 @@
 
                 dropzone.addEventListener('drop', function (event) {
                     if (event.dataTransfer && event.dataTransfer.files.length > 0) {
-                        setFile(event.dataTransfer.files[0]);
+                        fileInput.files = event.dataTransfer.files;
+
+                        if (!setFile(fileInput.files[0])) {
+                            fileInput.value = '';
+                        }
                     }
                 });
             }
 
             fileInput.addEventListener('change', function () {
-                setFile(fileInput.files[0]);
+                if (!setFile(fileInput.files[0])) {
+                    fileInput.value = '';
+                }
             });
 
             fileRemove.addEventListener('click', clearFile);
@@ -375,6 +383,11 @@
                 }
 
                 var label = submitter.querySelector('[data-pv-submit-label]');
+                var actionInput = form.querySelector('[data-pv-action]');
+
+                if (actionInput) {
+                    actionInput.value = submitter.getAttribute('data-pv-submit') || 'draft';
+                }
 
                 form.querySelectorAll('[data-pv-submit]').forEach(function (button) {
                     if (button !== submitter) {

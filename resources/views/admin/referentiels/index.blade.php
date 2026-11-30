@@ -13,13 +13,14 @@
         ];
 
         $filieres = [
-            ['code' => 'IG', 'name' => 'Informatique de gestion', 'department' => 'Département Informatique', 'promotions' => 8, 'effectif' => 312, 'status' => 'Active', 'tone' => 'blue'],
-            ['code' => 'BF', 'name' => 'Banque et finance', 'department' => 'Département Banque et finance', 'promotions' => 7, 'effectif' => 268, 'status' => 'Active', 'tone' => 'blue'],
-            ['code' => 'CCA', 'name' => 'Comptabilité contrôle et audit', 'department' => 'Département Comptabilité', 'promotions' => 6, 'effectif' => 241, 'status' => 'Active', 'tone' => 'blue'],
-            ['code' => 'GRH', 'name' => 'Gestion des ressources humaines', 'department' => 'Département Ressources humaines', 'promotions' => 5, 'effectif' => 196, 'status' => 'Active', 'tone' => 'blue'],
-            ['code' => 'MK', 'name' => 'Marketing', 'department' => 'Département Marketing', 'promotions' => 5, 'effectif' => 184, 'status' => 'Active', 'tone' => 'blue'],
-            ['code' => 'ST', 'name' => 'Statistique', 'department' => 'Département Statistique', 'promotions' => 4, 'effectif' => 152, 'status' => 'Active', 'tone' => 'blue'],
-            ['code' => 'PL', 'name' => 'Planification', 'department' => 'Département Planification', 'promotions' => 2, 'effectif' => 96, 'status' => 'En révision', 'tone' => 'gold'],
+            ['code' => 'IG', 'name' => 'Informatique de Gestion', 'department' => 'Département Informatique et Statistique', 'promotions' => 8, 'effectif' => 312, 'status' => 'Active', 'tone' => 'blue'],
+            ['code' => 'GCO', 'name' => 'Gestion Commerciale', 'department' => 'Département Économie et gestion', 'promotions' => 7, 'effectif' => 268, 'status' => 'Active', 'tone' => 'blue'],
+            ['code' => 'GBA', 'name' => 'Gestion des Banques et Assurances', 'department' => 'Département Économie et gestion', 'promotions' => 7, 'effectif' => 254, 'status' => 'Active', 'tone' => 'blue'],
+            ['code' => 'GTL', 'name' => 'Gestion des Transports et Logistiques', 'department' => 'Département Économie et gestion', 'promotions' => 6, 'effectif' => 231, 'status' => 'Active', 'tone' => 'blue'],
+            ['code' => 'GFC', 'name' => 'Gestion Financière et Comptable', 'department' => 'Département Économie et gestion', 'promotions' => 6, 'effectif' => 241, 'status' => 'Active', 'tone' => 'blue'],
+            ['code' => 'STAT', 'name' => 'Statistiques', 'department' => 'Département Informatique et Statistique', 'promotions' => 4, 'effectif' => 152, 'status' => 'Active', 'tone' => 'blue'],
+            ['code' => 'PLAN', 'name' => 'Planification', 'department' => 'Département Informatique et Statistique', 'promotions' => 2, 'effectif' => 96, 'status' => 'En révision', 'tone' => 'gold'],
+            ['code' => 'GRH', 'name' => 'Gestion des Ressources Humaines', 'department' => 'Département Économie et gestion', 'promotions' => 5, 'effectif' => 196, 'status' => 'Active', 'tone' => 'blue'],
         ];
 
         $levels = [
@@ -31,13 +32,14 @@
         ];
 
         $promotions = [
-            ['label' => 'IG L1 2025-2026', 'code' => 'IG-L1-2025', 'year' => '2025-2026', 'filiere' => 'Informatique de gestion', 'level' => 'L1', 'effectif' => 48, 'status' => 'Active', 'tone' => 'blue'],
-            ['label' => 'BF L2 2025-2026', 'code' => 'BF-L2-2025', 'year' => '2025-2026', 'filiere' => 'Banque et finance', 'level' => 'L2', 'effectif' => 44, 'status' => 'Active', 'tone' => 'blue'],
-            ['label' => 'CCA L3 2025-2026', 'code' => 'CCA-L3-2025', 'year' => '2025-2026', 'filiere' => 'Comptabilité contrôle et audit', 'level' => 'L3', 'effectif' => 39, 'status' => 'Active', 'tone' => 'blue'],
-            ['label' => 'GRH L1 2025-2026', 'code' => 'GRH-L1-2025', 'year' => '2025-2026', 'filiere' => 'Gestion des ressources humaines', 'level' => 'L1', 'effectif' => 36, 'status' => 'Active', 'tone' => 'blue'],
-            ['label' => 'MK L3 2025-2026', 'code' => 'MK-L3-2025', 'year' => '2025-2026', 'filiere' => 'Marketing', 'level' => 'L3', 'effectif' => 35, 'status' => 'Active', 'tone' => 'blue'],
-            ['label' => 'ST L2 2025-2026', 'code' => 'ST-L2-2025', 'year' => '2025-2026', 'filiere' => 'Statistique', 'level' => 'L2', 'effectif' => 31, 'status' => 'Active', 'tone' => 'blue'],
-            ['label' => 'PL L1 2022-2023', 'code' => 'PL-L1-2022', 'year' => '2022-2023', 'filiere' => 'Planification', 'level' => 'L1', 'effectif' => 0, 'status' => 'Suspendue', 'tone' => 'red'],
+            ['label' => 'IG L1 2025-2026', 'code' => 'IG-L1-2025', 'year' => '2025-2026', 'filiere' => 'Informatique de Gestion', 'level' => 'L1', 'effectif' => 48, 'status' => 'Active', 'tone' => 'blue'],
+            ['label' => 'GCO L2 2025-2026', 'code' => 'GCO-L2-2025', 'year' => '2025-2026', 'filiere' => 'Gestion Commerciale', 'level' => 'L2', 'effectif' => 44, 'status' => 'Active', 'tone' => 'blue'],
+            ['label' => 'GBA L2 2025-2026', 'code' => 'GBA-L2-2025', 'year' => '2025-2026', 'filiere' => 'Gestion des Banques et Assurances', 'level' => 'L2', 'effectif' => 42, 'status' => 'Active', 'tone' => 'blue'],
+            ['label' => 'GTL L1 2025-2026', 'code' => 'GTL-L1-2025', 'year' => '2025-2026', 'filiere' => 'Gestion des Transports et Logistiques', 'level' => 'L1', 'effectif' => 38, 'status' => 'Active', 'tone' => 'blue'],
+            ['label' => 'GFC L3 2025-2026', 'code' => 'GFC-L3-2025', 'year' => '2025-2026', 'filiere' => 'Gestion Financière et Comptable', 'level' => 'L3', 'effectif' => 39, 'status' => 'Active', 'tone' => 'blue'],
+            ['label' => 'STAT L2 2025-2026', 'code' => 'STAT-L2-2025', 'year' => '2025-2026', 'filiere' => 'Statistiques', 'level' => 'L2', 'effectif' => 31, 'status' => 'Active', 'tone' => 'blue'],
+            ['label' => 'GRH L1 2025-2026', 'code' => 'GRH-L1-2025', 'year' => '2025-2026', 'filiere' => 'Gestion des Ressources Humaines', 'level' => 'L1', 'effectif' => 36, 'status' => 'Active', 'tone' => 'blue'],
+            ['label' => 'PLAN L1 2022-2023', 'code' => 'PLAN-L1-2022', 'year' => '2022-2023', 'filiere' => 'Planification', 'level' => 'L1', 'effectif' => 0, 'status' => 'Suspendue', 'tone' => 'red'],
         ];
     @endphp
 

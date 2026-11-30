@@ -9,8 +9,8 @@
 
 return [
     'departements' => [
-        'Informatique et Statistique' => ['IG', 'STAT'],
-        'Économie et gestion' => ['BF', 'CG'],
+        'Informatique et Statistique' => ['IG', 'STAT', 'PLAN'],
+        'Économie et gestion' => ['GCO', 'GBA', 'GTL', 'GFC', 'GRH'],
     ],
 
     'roles' => [
@@ -76,7 +76,7 @@ return [
                 'initials' => 'CD',
                 'email' => '',
                 'department' => 'Informatique et Statistique',
-                'filieres' => ['IG', 'STAT'],
+                'filieres' => ['IG', 'STAT', 'PLAN'],
             ],
             'dashboard' => 'chef.dashboard',
             'restricted' => true,

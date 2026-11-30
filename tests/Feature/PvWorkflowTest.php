@@ -24,6 +24,66 @@ test('credentials open the dashboard matching the role', function () {
         ->assertRedirect(route('chef.dashboard'));
 });
 
+test('the PV chooser lets users type any academic year and pick a level', function () {
+    /** @var User $admin */
+    $admin = User::where('email', 'admin@eneam.bj')->firstOrFail();
+
+    $this->actingAs($admin)->get(route('admin.pv.index'))
+        ->assertOk()
+        ->assertSee('data-pv-choice-form', false)
+        ->assertSee('data-pv-choice-annee', false)
+        ->assertSee('list="pv-choice-annees"', false)
+        ->assertSee('data-pv-choice-niveau', false)
+        ->assertDontSee('data-pv-choice-promotion', false);
+});
+
+test('the PV chooser creates a missing old academic year and redirects to the form', function () {
+    /** @var User $admin */
+    $admin = User::where('email', 'admin@eneam.bj')->firstOrFail();
+    $filiereId = (int) DB::table('filieres')->where('code', 'IG')->value('id');
+
+    $response = $this->actingAs($admin)->post(route('admin.pv.prepare'), [
+        'filiere_id' => $filiereId,
+        'annee' => '1996-1997',
+        'niveau' => 'L3',
+    ]);
+
+    $anneeId = (int) DB::table('annees_academiques')->where('libelle', '1996-1997')->value('id');
+    $promotionId = (int) DB::table('promotions')
+        ->where('annee_academique_id', $anneeId)
+        ->where('filiere_id', $filiereId)
+        ->value('id');
+
+    $response->assertRedirect(route('admin.pv.create', [
+        'filiere_id' => $filiereId,
+        'promotion_id' => $promotionId,
+    ]));
+
+    $this->assertDatabaseHas('annees_academiques', [
+        'id' => $anneeId,
+        'libelle' => '1996-1997',
+        'date_debut' => '1996-10-01 00:00:00',
+        'date_fin' => '1997-07-31 00:00:00',
+        'est_en_cours' => false,
+    ]);
+    $this->assertDatabaseHas('promotions', ['id' => $promotionId, 'est_attendue' => true]);
+    expect((int) DB::table('annees_academiques')->where('est_en_cours', true)->count())->toBe(1);
+});
+
+test('the PV chooser rejects a non consecutive academic year', function () {
+    /** @var User $admin */
+    $admin = User::where('email', 'admin@eneam.bj')->firstOrFail();
+    $filiereId = (int) DB::table('filieres')->where('code', 'IG')->value('id');
+
+    $this->actingAs($admin)->post(route('admin.pv.prepare'), [
+        'filiere_id' => $filiereId,
+        'annee' => '1996-1998',
+        'niveau' => 'L3',
+    ])->assertInvalid(['annee' => 'année consécutive']);
+
+    $this->assertDatabaseMissing('annees_academiques', ['libelle' => '1996-1998']);
+});
+
 test('the new PV form requires the role and promotion chooser and shows the prefilled banner', function () {
     /** @var User $admin */
     $admin = User::where('email', 'admin@eneam.bj')->firstOrFail();
@@ -40,7 +100,8 @@ test('the new PV form requires the role and promotion chooser and shows the pref
         ->assertOk()
         ->assertSee('Nouveau procès-verbal')
         ->assertSee('PV-2026-IG-L1-001')
-        ->assertSee('Informatique de gestion');
+        ->assertSee('Informatique de Gestion')
+        ->assertSee('data-pv-action', false);
 });
 
 test('an agent stores a draft PV with a real upload and writes an audit log', function () {

@@ -5,12 +5,14 @@
 @section('content')
     @php
         $promotions = [
-            ['key' => 'ig-l1', 'name' => 'Informatique de gestion', 'level' => 'L1'],
-            ['key' => 'bf-l2', 'name' => 'Banque et finance', 'level' => 'L2'],
-            ['key' => 'cca-l3', 'name' => 'Comptabilité contrôle et audit', 'level' => 'L3'],
-            ['key' => 'grh-l1', 'name' => 'Gestion des ressources humaines', 'level' => 'L1'],
-            ['key' => 'mk-l2', 'name' => 'Marketing', 'level' => 'L2'],
-            ['key' => 'st-l3', 'name' => 'Statistique', 'level' => 'L3'],
+            ['key' => 'ig-l1', 'name' => 'Informatique de Gestion', 'level' => 'L1'],
+            ['key' => 'gco-l2', 'name' => 'Gestion Commerciale', 'level' => 'L2'],
+            ['key' => 'gba-l2', 'name' => 'Gestion des Banques et Assurances', 'level' => 'L2'],
+            ['key' => 'gtl-l1', 'name' => 'Gestion des Transports et Logistiques', 'level' => 'L1'],
+            ['key' => 'gfc-l3', 'name' => 'Gestion Financière et Comptable', 'level' => 'L3'],
+            ['key' => 'stat-l3', 'name' => 'Statistiques', 'level' => 'L3'],
+            ['key' => 'plan-l1', 'name' => 'Planification', 'level' => 'L1'],
+            ['key' => 'grh-l1', 'name' => 'Gestion des Ressources Humaines', 'level' => 'L1'],
         ];
 
         $sessions = [

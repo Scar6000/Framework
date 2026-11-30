@@ -25,6 +25,26 @@ class AnneeAcademique extends Model
         return static::where('est_en_cours', true)->first();
     }
 
+    /**
+     * @return array{0: int, 1: int}|null
+     */
+    public static function extraireAnnees(string $libelle): ?array
+    {
+        if (! preg_match('/^(\d{4})-(\d{4})$/', $libelle, $correspondances)) {
+            return null;
+        }
+
+        $debut = (int) $correspondances[1];
+        $fin = (int) $correspondances[2];
+
+        return $fin === $debut + 1 ? [$debut, $fin] : null;
+    }
+
+    public static function estLibelleValide(string $libelle): bool
+    {
+        return static::extraireAnnees($libelle) !== null;
+    }
+
     public function promotions(): HasMany
     {
         return $this->hasMany(Promotion::class, 'annee_academique_id');
